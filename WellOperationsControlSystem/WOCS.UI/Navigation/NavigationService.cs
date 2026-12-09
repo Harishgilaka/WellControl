@@ -94,5 +94,11 @@ namespace WOCS.UI.Navigation
                 Navigate?.Invoke(previousView);
             }
         }
+
+        public void NavigateToPage<TView>() where TView : class
+        {
+            var view = _serviceProvider.GetRequiredService<TView>();
+            NavigateInternal(view);
+        }
     }
 }

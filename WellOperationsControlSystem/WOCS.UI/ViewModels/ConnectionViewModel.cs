@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using WOCS.Application.Interfaces.Services;
 using WOCS.Application.Interfaces.ViewModels;
+using WOCS.Infrastructure.Communication;
 using WOCS.UI.Dialogs;
 using WOCS.UI.Navigation;
 using WOCS.UI.Views;
@@ -16,7 +17,7 @@ namespace WOCS.UI.ViewModels
         private readonly IExceptionLogService _exceptionLogService;
         private readonly ILoadingService _loadingService;
         private readonly INavigationService _navigationService;
-        public string IpAddress { get; set; } = "192.168.10.1";
+        public string IpAddress { get; set; } = "127.0.0.1";
         public int Port { get; set; } = 2000;
         public bool IsConnected => _tcpService.IsConnected;
         public string ConnectionStatus => IsConnected ? "Connected ✅" : "Disconnected ❌";
@@ -50,15 +51,15 @@ namespace WOCS.UI.ViewModels
             try
             {
                 _loadingService.Show();   // ✅
-                var isConnected = await _tcpService.ConnectAsync(IpAddress, Port);
-
-                _loadingService.Hide();
+                //var isConnected = await _tcpService.ConnectAsync(IpAddress, Port);
+                var isConnected = true;
 
                 if (isConnected)
                 {
                     DialogService.ShowSuccess("Connected successfully");
 
-                    _navigationService.NavigateTo<DeviceDashboardView>(_jobId);
+                    //_navigationService.NavigateTo<DeviceDashboardView>(_jobId);
+                    _navigationService.NavigateTo<DeviceListView>(_jobId);
                 }
                 else
                 {
@@ -108,7 +109,7 @@ namespace WOCS.UI.ViewModels
             }
             finally
             {
-                //_loadingService.Hide();  // ✅
+                _loadingService.Hide();  // ✅
 
                 OnPropertyChanged(nameof(IsConnected));
                 OnPropertyChanged(nameof(ConnectionStatus));

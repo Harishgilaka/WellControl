@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WOCS.UI.Views"
+             xmlns:controls="clr-namespace:WOCS.UI.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="900">
 
@@ -17,37 +18,7 @@
         <!-- ================================= -->
         <!-- ✅ HEADER -->
         <!-- ================================= -->
-        <Border Grid.Row="0" Background="#1F2937" Padding="10">
-
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <!-- Back -->
-                    <ColumnDefinition Width="Auto"/>
-                    <!-- Title -->
-                    <ColumnDefinition Width="*"/>
-                    <!-- Dynamic space -->
-                    <ColumnDefinition Width="Auto"/>
-                    <!-- Buttons -->
-                </Grid.ColumnDefinitions>
-
-                <!-- ✅ Back Button -->
-                <Button Content="← Back"
-                        Padding="10,5"
-                        Margin="5,0"
-                        VerticalAlignment="Center"
-                        Command="{Binding BackCommand}" Cursor="Hand" />
-
-                <!-- ✅ Title -->
-                <TextBlock Grid.Column="1"
-                           Text="Controller Connection"
-                           FontSize="18"
-                           FontWeight="Bold"
-                           Foreground="White"
-                           VerticalAlignment="Center"
-                           Margin="10,0"/>
-            </Grid>
-        </Border>
+        <controls:PageHeader Grid.Row="0" Title="Controller Connection" BackCommand="{Binding BackCommand}"/>
 
         <!-- ================================= -->
         <!-- ✅ BODY -->

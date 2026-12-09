@@ -83,6 +83,10 @@ namespace WOCS.UI
             services.AddSingleton<HeaderViewModel>();
             services.AddSingleton<FooterViewModel>();
             services.AddSingleton<DeviceDashboardViewModel>();
+            services.AddSingleton<DeviceListViewModel>();
+            services.AddSingleton<ELineViewModel>();
+            services.AddSingleton<EMModemViewModel>();
+            services.AddSingleton<ValveViewModel>();
 
             // Views
             services.AddSingleton<DashboardView>();
@@ -92,6 +96,10 @@ namespace WOCS.UI
             services.AddSingleton<HeaderView>();
             services.AddSingleton<FooterView>();
             services.AddSingleton<DeviceDashboardView>();
+            services.AddSingleton<DeviceListView>();
+            services.AddSingleton<ELineView>();
+            services.AddSingleton<EMModemView>();
+            services.AddSingleton<ValveView>();
         }
 
         protected override async void OnStartup(StartupEventArgs e)

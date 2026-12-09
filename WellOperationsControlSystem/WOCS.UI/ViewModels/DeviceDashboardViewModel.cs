@@ -8,6 +8,7 @@ using WOCS.Application.Interfaces.ViewModels;
 using WOCS.Common;
 using WOCS.Domain.Entities;
 using WOCS.Domain.Enums;
+using WOCS.Infrastructure.Communication;
 using WOCS.Infrastructure.Data;
 using WOCS.UI.Navigation;
 using LynxDeviceGroup = WOCS.Domain.Enums.LynxDeviceGroup;
@@ -21,6 +22,7 @@ namespace WOCS.UI.ViewModels
         private readonly ILynxOperationService _lynxOperationService;
         private readonly ILynxOperationVersionService _lynxOperationVersionService;
         private readonly IChirpFrequencyRangeService _chirpFrequencyRangeService;
+        private readonly ITcpCommunicationService _tcpService;
 
         public ICommand BackCommand { get; }
         public ICommand OpenCommand { get; }
@@ -34,18 +36,30 @@ namespace WOCS.UI.ViewModels
         public string TransmissionStatusLine1 { get; set; }
         public string TransmissionStatusLine2 { get; set; } = string.Empty;
 
+        private ObservableCollection<Appointment> _scheduledAppointments = new();
+        public ObservableCollection<Appointment> ScheduledAppointments
+        {
+            get => _scheduledAppointments;
+            private set
+            {
+                _scheduledAppointments = value;
+                OnPropertyChanged();
+            }
+        }
+
         // ✅ CONSTRUCTOR
         public DeviceDashboardViewModel(INavigationService navigationService,
             ILynxAssemblyScheduleService lynxAssemblyScheduleService,
             ILynxOperationService lynxOperationService,
             ILynxOperationVersionService lynxOperationVersionService,
-            IChirpFrequencyRangeService chirpFrequencyRangeService)
+            IChirpFrequencyRangeService chirpFrequencyRangeService,
+            ITcpCommunicationService tcpService)
         {
             _navigationService = navigationService;
             _lynxAssemblyScheduleService = lynxAssemblyScheduleService;
             _lynxOperationService = lynxOperationService;
             _lynxOperationVersionService = lynxOperationVersionService;
-
+            _tcpService = tcpService;
 
             // Temporary default values (replace with service data later)
             ValveName = "Valve 1 - 1000m";
@@ -55,17 +69,11 @@ namespace WOCS.UI.ViewModels
             BatteryHealth = "89%";
             TransmissionStatusLine1 = "Close Command queued until 16/10/25 14:30:00";
             TransmissionStatusLine2 = "Transmitting in 03:37:05";
-            BackCommand = new RelayCommand(async () => await BackNavigation());
+            BackCommand = new RelayCommand(() => _navigationService.GoBack());
             OpenCommand = new RelayCommand(async () => await Open());
             CloseCommand = new RelayCommand(async () => await Close());
             _chirpFrequencyRangeService = chirpFrequencyRangeService;
-        }
-
-        // 🔹 Back Navigation
-        //[RelayCommand]
-        private async Task BackNavigation()
-        {
-            _navigationService.GoBack();
+            ScheduledAppointments = new ObservableCollection<Appointment>();
         }
 
         public void SetJobId(Guid jobId)
@@ -111,6 +119,7 @@ namespace WOCS.UI.ViewModels
                 }
             }
 
+            ScheduledAppointments = schedule;
             return schedule;
         }
 
@@ -213,8 +222,55 @@ namespace WOCS.UI.ViewModels
         private async Task Open()
         {
             // TODO: Call control service
-            ReportedPosition = "OPEN";
-            OnPropertyChanged(nameof(ReportedPosition));
+            //ReportedPosition = "OPEN";
+            //OnPropertyChanged(nameof(ReportedPosition));
+
+
+            // ✅ Send something
+
+            // ✅ Build IWIS payload
+            //var payload = new List<byte>
+            //        {
+            //            0x02, // Query
+
+            //            0x00, 0x01, 0x00, // Assembly
+            //            0x01, 0x01, 0x00  // Device
+            //        };
+
+            //var payload = new List<byte>
+            //            {
+            //                0x02,             // Query
+            //                0x00, 0x04,       // Control, Service Identifier 4
+
+            //                0x00, 0x01, 0x00, // Assembly
+            //                0x01, 0x01, 0x00, // Device
+
+            //                0x02,             // Tag: Valve State
+            //                0x01              // Value: Open (example)
+            //            };
+
+            var payload = new List<byte>
+                        {
+                            0x01,             // Query
+                            0x00, 0x06,       // Control, Service Identifier 6
+
+                            0x00, 0x01, 0x00, // Assembly
+                            0x01, 0x01, 0x83  // Device address: 131
+                        };
+
+            // ✅ Build frame
+            byte[] frame = IwisPacket.BuildIwisFrame(payload.ToArray());
+
+            await _tcpService.SendAsync(frame);
+
+            // ✅ Receive response
+            var responseFrame = await _tcpService.ReceiveAsync();
+
+            // ✅ Extract payload
+            var payloadResponse = IwisPacket.ExtractPayload(responseFrame);
+
+            if (payloadResponse.Length == 0)
+                throw new Exception("Connected but no response from server");
 
             //Guid assemblyId = Guid.Parse("5581101A-AD23-46A6-8E15-F2ECF002B8AD");
 

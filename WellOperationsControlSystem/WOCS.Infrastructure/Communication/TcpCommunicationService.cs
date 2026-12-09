@@ -51,12 +51,12 @@ namespace WOCS.Infrastructure.Communication
             var buffer = new byte[4096];
 
             // ✅ Convert ValueTask → Task
-            var readTask = _stream.ReadAsync(buffer).AsTask();
+            var readTask = await _stream.ReadAsync(buffer).AsTask();
 
-            if (await Task.WhenAny(readTask, Task.Delay(15000)) != readTask)
-                throw new Exception("No response from server (timeout)");
+            //if (await Task.WhenAny(readTask, Task.Delay(15000)) != readTask)
+            //    throw new Exception("No response from server (timeout)");
 
-            int bytesRead = await readTask;
+            int bytesRead = readTask;
 
             return buffer[..bytesRead];
         }
